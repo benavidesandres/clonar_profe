@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>visionOS App Store Clone</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+          },
+          boxShadow: {
+            'vision-window': '0 30px 80px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.25) inset',
+            'vision-card': '0 12px 30px rgba(0, 0, 0, 0.35)',
+            'pill-btn': '0 2px 8px rgba(0, 0, 0, 0.15)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* visionOS Glass Surfaces */
+    .vision-glass {
+      background: radial-gradient(120% 120% at 50% 0%, rgba(240, 240, 245, 0.38) 0%, rgba(175, 175, 185, 0.28) 100%);
+      backdrop-filter: blur(50px) saturate(190%) contrast(95%);
+      -webkit-backdrop-filter: blur(50px) saturate(190%) contrast(95%);
+      border: 1.2px solid rgba(255, 255, 255, 0.38);
+    }
+
+    .vision-nav-pill {
+      background: rgba(220, 220, 230, 0.32);
+      backdrop-filter: blur(45px) saturate(180%);
+      -webkit-backdrop-filter: blur(45px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .vision-sub-card {
+      background: rgba(25, 25, 32, 0.38);
+      backdrop-filter: blur(25px) saturate(160%);
+      -webkit-backdrop-filter: blur(25px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .vision-sub-card:hover {
+      background: rgba(45, 45, 55, 0.48);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Living room background */
+    .vision-room-bg {
+      background-image: 
+        radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.2) 100%),
+        url('assets/background.png');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+
+    /* visionOS Card Glows */
+    .card-grad-blue {
+      background: linear-gradient(180deg, #1b85e7 0%, #0c56b8 55%, #083c84 100%);
+    }
+    .card-grad-purple {
+      background: linear-gradient(180deg, #b04be6 0%, #7622b3 55%, #4c1175 100%);
+    }
+    .card-grad-red {
+      background: linear-gradient(180deg, #a30e17 0%, #68050c 55%, #350105 100%);
+    }
+    .card-grad-dark {
+      background: linear-gradient(180deg, #1d1b46 0%, #11102e 55%, #08081a 100%);
+    }
+
+    /* Grid overlay for F1 */
+    .synth-grid {
+      background-image: 
+        linear-gradient(rgba(255, 60, 60, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 60, 60, 0.25) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="vision-room-bg min-h-screen w-full flex items-center justify-center p-6 select-none overflow-hidden font-sans text-white antialiased">
+
+  <!-- WRAPPER: Left Floating Capsule + Main visionOS Window -->
+  <div class="flex items-center gap-5 max-w-[1060px] w-full relative">
+
+    <!-- 1. LEFT FLOATING NAVIGATION CAPSULE (visionOS Side Bar) -->
+    <div class="vision-nav-pill rounded-full p-2 flex flex-col items-center gap-4 shadow-2xl z-20 flex-shrink-0">
+      
+      <!-- App Store Icon (Active) -->
+      <button class="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center shadow-sm text-white transition hover:bg-white/35 active:scale-95" title="App Store">
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+          <!-- visionOS / Apple App Store sticks 'A' -->
+          <path d="M12 2L10.2 5.5H13.8L12 2Z" />
+          <path d="M9.3 7.2L6 13.5H9.8L11.2 10.7L9.3 7.2Z" />
+          <path d="M14.7 7.2L12.8 10.7L14.2 13.5H18L14.7 7.2Z" />
+          <path d="M4.5 16.5L3 19.5H8.5L7 16.5H4.5Z" />
+          <path d="M10.2 16.5L11.7 19.5H19.5L21 16.5H10.2Z" />
+        </svg>
+      </button>
+
+      <!-- Arcade / Games Icon -->
+      <button class="w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition active:scale-95" title="Arcade">
+        <svg class="w-5 h-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="6" />
+          <path d="M6 12h4M8 10v4" />
+          <circle cx="15" cy="11" r="1" fill="currentColor" />
+          <circle cx="17" cy="13" r="1" fill="currentColor" />
+        </svg>
+      </button>
+
+      <!-- Search Icon -->
+      <button class="w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition active:scale-95" title="Search">
+        <svg class="w-5 h-5 fill-none stroke-current stroke-[2.2]" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="16.5" y1="16.5" x2="21" y2="21" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 2. MAIN visionOS GLASS WINDOW -->
+    <div class="vision-glass rounded-[36px] shadow-vision-window flex-1 p-6 flex flex-col gap-5 relative overflow-hidden backdrop-blur-3xl">
+
+      <!-- ================= HEADER SECTION ================= -->
+      <div class="flex items-center justify-between w-full px-1">
+        
+        <!-- Left: Get Started Title + Chevron Circle -->
+        <div class="flex items-center gap-2 cursor-pointer group">
+          <h1 class="text-[17px] font-semibold tracking-tight text-white drop-shadow-sm">Get Started</h1>
+          <div class="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-white text-[10px] font-bold group-hover:bg-white/30 transition">
+            <svg class="w-2.5 h-2.5 fill-none stroke-current stroke-[2.5]" viewBox="0 0 24 24">
+              <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Center: 5 Pagination Dots (visionOS carousel indicator) -->
+        <div class="flex items-center gap-1.5 bg-black/10 px-3 py-1 rounded-full border border-white/5 backdrop-blur-md">
+          <div class="w-1.5 h-1.5 rounded-full bg-white/40"></div>
+          <div class="w-1.5 h-1.5 rounded-full bg-white/40"></div>
+          <div class="w-5 h-1.5 rounded-full bg-white shadow-sm"></div>
+          <div class="w-1.5 h-1.5 rounded-full bg-white/40"></div>
+          <div class="w-1.5 h-1.5 rounded-full bg-white/40"></div>
+        </div>
+
+        <!-- Right: Search Pill & User Profile -->
+        <div class="flex items-center gap-3">
+          <!-- Search Pill -->
+          <div class="flex items-center gap-2 bg-black/25 hover:bg-black/35 transition border border-white/15 rounded-full px-3.5 py-1.5 cursor-pointer shadow-inner">
+            <svg class="w-3.5 h-3.5 text-white/70 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+            <span class="text-xs font-normal text-white/70">Search</span>
+          </div>
+
+          <!-- User Avatar -->
+          <div class="w-7 h-7 rounded-full overflow-hidden border border-white/40 shadow-sm flex-shrink-0 cursor-pointer hover:border-white transition">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="Avatar" class="w-full h-full object-cover"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 4 FEATURED CARDS (GRID) ================= -->
+      <div class="grid grid-cols-4 gap-3.5 w-full">
+
+        <!-- CARD 1: Microsoft Word (Light Blue) -->
+        <div class="card-grad-blue rounded-[24px] overflow-hidden flex flex-col justify-between shadow-vision-card border border-white/20 transition-all duration-200 hover:scale-[1.02] cursor-pointer group h-[310px]">
+          <!-- Image Artwork -->
+          <div class="h-36 w-full relative overflow-hidden bg-[#2492f5]">
+            <img src="assets/word.jpg" alt="Word 3D View" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0c56b8]/95 via-[#0c56b8]/20 to-transparent"></div>
+          </div>
+
+          <!-- Card Info & App Row -->
+          <div class="p-3 pt-0 flex flex-col justify-between flex-1 bg-gradient-to-b from-transparent to-black/25">
+            <div>
+              <span class="text-[8.5px] font-bold tracking-wider text-white/70 uppercase">ESSENTIALS</span>
+              <h2 class="text-[13.5px] font-bold leading-[1.2] text-white mt-0.5">Change Your<br/>Word View</h2>
+            </div>
+
+            <!-- Bottom App Bar -->
+            <div class="mt-2 flex items-center justify-between gap-1.5 pt-2 border-t border-white/10">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <!-- Word Icon -->
+                <div class="w-7 h-7 rounded-lg bg-[#185abd] shadow-md flex items-center justify-center flex-shrink-0 border border-white/20">
+                  <span class="text-white font-black text-[11px]">W</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[10px] font-semibold text-white truncate leading-tight">Microsoft Word</p>
+                  <p class="text-[8px] text-white/70 truncate leading-tight">Create a Word Vi...</p>
+                </div>
+              </div>
+              <!-- GET Button -->
+              <div class="flex flex-col items-end flex-shrink-0">
+                <button class="bg-white hover:bg-white/90 text-[#007aff] font-bold text-[10px] px-3.5 py-0.5 rounded-full shadow-pill-btn transition active:scale-95">GET</button>
+                <span class="text-[6px] text-white/50 mt-0.5">In-App Purchases</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: Apple Arcade / Classic Games (Purple/Magenta) -->
+        <div class="card-grad-purple rounded-[24px] overflow-hidden flex flex-col justify-between shadow-vision-card border border-white/20 transition-all duration-200 hover:scale-[1.02] cursor-pointer group h-[310px]">
+          <!-- Image Artwork -->
+          <div class="h-36 w-full relative overflow-hidden bg-[#7622b3]">
+            <img src="assets/chess.jpg" alt="Classic Games 3D Chess" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#7622b3]/95 via-[#7622b3]/20 to-transparent"></div>
+          </div>
+
+          <!-- Card Info & App Row -->
+          <div class="p-3 pt-0 flex flex-col justify-between flex-1 bg-gradient-to-b from-transparent to-black/25">
+            <div>
+              <span class="text-[8.5px] font-bold tracking-wider text-white/70 uppercase">OUR FAVORITES</span>
+              <h2 class="text-[13.5px] font-bold leading-[1.2] text-white mt-0.5">A New Way to Play<br/>Classic Games</h2>
+            </div>
+
+            <!-- Bottom App Bar -->
+            <div class="mt-2 flex items-center justify-between gap-1.5 pt-2 border-t border-white/10">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <!-- Apple Arcade Joystick Icon -->
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-red-500 to-red-700 shadow-md flex items-center justify-center flex-shrink-0 border border-white/20">
+                  <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 24 24">
+                    <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[10px] font-semibold text-white truncate leading-tight">Apple Arcade</p>
+                  <p class="text-[8px] text-white/70 truncate leading-tight">Game Room · Play Classic...</p>
+                </div>
+              </div>
+              <!-- GET Button -->
+              <div class="flex flex-col items-end flex-shrink-0">
+                <button class="bg-white hover:bg-white/90 text-[#a822b3] font-bold text-[10px] px-3.5 py-0.5 rounded-full shadow-pill-btn transition active:scale-95">GET</button>
+                <span class="text-[6px] text-white/50 mt-0.5">In-App Purchases</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: F1 Car / JigSpace (Dark Red Grid) -->
+        <div class="card-grad-red rounded-[24px] overflow-hidden flex flex-col justify-between shadow-vision-card border border-white/20 transition-all duration-200 hover:scale-[1.02] cursor-pointer group h-[310px]">
+          <!-- Image Artwork -->
+          <div class="h-36 w-full relative overflow-hidden bg-[#68050c]">
+            <img src="assets/f1.jpg" alt="F1 Racing Car" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#68050c]/95 via-[#68050c]/20 to-transparent"></div>
+          </div>
+
+          <!-- Card Info & App Row -->
+          <div class="p-3 pt-0 flex flex-col justify-between flex-1 bg-gradient-to-b from-transparent to-black/30">
+            <div>
+              <span class="text-[8.5px] font-bold tracking-wider text-white/70 uppercase">TRY NOW</span>
+              <h2 class="text-[13.5px] font-bold leading-[1.2] text-white mt-0.5">Get Behind the<br/>Wheel of an F1 Car</h2>
+            </div>
+
+            <!-- Bottom App Bar -->
+            <div class="mt-2 flex items-center justify-between gap-1.5 pt-2 border-t border-white/10">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <!-- JigSpace Icon -->
+                <div class="w-7 h-7 rounded-lg bg-black shadow-md flex items-center justify-center flex-shrink-0 border border-white/20">
+                  <span class="text-white font-extrabold text-[10px] tracking-tighter">Jg</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[10px] font-semibold text-white truncate leading-tight">JigSpace</p>
+                  <p class="text-[8px] text-white/70 truncate leading-tight">Unforgettable 3D...</p>
+                </div>
+              </div>
+              <!-- GET Button -->
+              <div class="flex flex-col items-end flex-shrink-0">
+                <button class="bg-white hover:bg-white/90 text-[#b71c1c] font-bold text-[10px] px-3.5 py-0.5 rounded-full shadow-pill-btn transition active:scale-95">GET</button>
+                <span class="text-[6px] text-white/50 mt-0.5">In-App Purchases</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 4: Blackbox / Orbs (Deep Navy/Indigo) -->
+        <div class="card-grad-dark rounded-[24px] overflow-hidden flex flex-col justify-between shadow-vision-card border border-white/20 transition-all duration-200 hover:scale-[1.02] cursor-pointer group h-[310px]">
+          <!-- Image Artwork -->
+          <div class="h-36 w-full relative overflow-hidden bg-[#11102e]">
+            <img src="assets/blackbox.jpg" alt="Blackbox Spheres" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#11102e]/95 via-[#11102e]/20 to-transparent"></div>
+          </div>
+
+          <!-- Card Info & App Row -->
+          <div class="p-3 pt-0 flex flex-col justify-between flex-1 bg-gradient-to-b from-transparent to-black/40">
+            <div>
+              <span class="text-[8.5px] font-bold tracking-wider text-white/70 uppercase">INCREDIBLE INDIE</span>
+              <h2 class="text-[13.5px] font-bold leading-[1.2] text-white mt-0.5">Search for Clues:<br/><span class="italic font-normal">Blackbox</span></h2>
+            </div>
+
+            <!-- Bottom App Bar -->
+            <div class="mt-2 flex items-center justify-between gap-1.5 pt-2 border-t border-white/10">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <!-- Blackbox Icon -->
+                <div class="w-7 h-7 rounded-lg bg-black shadow-md flex items-center justify-center flex-shrink-0 border border-white/20 p-1">
+                  <div class="w-full h-full rounded-full border border-cyan-400 flex items-center justify-center">
+                    <div class="w-1.5 h-1.5 bg-pink-500 rounded-full"></div>
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[10px] font-semibold text-white truncate leading-tight">Blackbox</p>
+                  <p class="text-[8px] text-white/70 truncate leading-tight">Think outside th...</p>
+                </div>
+              </div>
+              <!-- GET Button -->
+              <div class="flex flex-col items-end flex-shrink-0">
+                <button class="bg-white hover:bg-white/90 text-[#303f9f] font-bold text-[10px] px-3.5 py-0.5 rounded-full shadow-pill-btn transition active:scale-95">GET</button>
+                <span class="text-[6px] text-white/50 mt-0.5">In-App Purchases</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= BOTTOM SECTION (APPS & GAMES WE LOVE + KEEP LEARNING) ================= -->
+      <div class="w-full flex flex-col gap-2.5 pt-1">
+        
+        <!-- Section Titles Row -->
+        <div class="grid grid-cols-12 gap-3.5 px-1 items-center">
+          <!-- Apps and Games Title -->
+          <div class="col-span-5 flex items-center gap-1.5 cursor-pointer group">
+            <span class="text-sm font-semibold text-white tracking-tight">Apps and Games We Love</span>
+            <div class="w-3.5 h-3.5 rounded-full bg-white/20 flex items-center justify-center text-white text-[9px] font-bold group-hover:bg-white/30 transition">
+              <svg class="w-2 h-2 fill-none stroke-current stroke-[2.5]" viewBox="0 0 24 24">
+                <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Keep Learning Title -->
+          <div class="col-span-7 flex items-center gap-1.5 cursor-pointer group">
+            <span class="text-sm font-semibold text-white tracking-tight">Keep Learning</span>
+            <div class="w-3.5 h-3.5 rounded-full bg-white/20 flex items-center justify-center text-white text-[9px] font-bold group-hover:bg-white/30 transition">
+              <svg class="w-2 h-2 fill-none stroke-current stroke-[2.5]" viewBox="0 0 24 24">
+                <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- App Horizontal Cards Row (Flex Layout) -->
+        <div class="flex items-center gap-3 w-full">
+
+          <!-- APP 1: Rec Room -->
+          <div class="vision-sub-card rounded-[20px] p-2.5 flex items-center justify-between gap-3 flex-1 min-w-0 transition-colors cursor-pointer group shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <!-- Rec Room Icon -->
+              <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md flex-shrink-0 bg-[#ff5a24] border border-white/20">
+                <img src="assets/recroom.jpg" alt="Rec Room Icon" class="w-full h-full object-cover"/>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-xs font-semibold text-white truncate leading-tight">Rec Room</h3>
+                <p class="text-[10px] text-white/60 truncate leading-tight mt-0.5">Play & Create Games with Friends</p>
+                <p class="text-[8px] text-white/40 leading-none mt-1">In-App Purchases</p>
+              </div>
+            </div>
+            <!-- GET Button -->
+            <button class="bg-white/90 hover:bg-white text-[#007aff] font-bold text-xs px-4 py-1 rounded-full shadow-pill-btn transition active:scale-95 flex-shrink-0">GET</button>
+          </div>
+
+          <!-- APP 2: Complete HeartX -->
+          <div class="vision-sub-card rounded-[20px] p-2.5 flex items-center justify-between gap-3 flex-1 min-w-0 transition-colors cursor-pointer group shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <!-- Complete HeartX Icon -->
+              <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md flex-shrink-0 bg-[#1e1035] border border-white/20">
+                <img src="assets/heartx.jpg" alt="Complete HeartX Icon" class="w-full h-full object-cover"/>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-xs font-semibold text-white truncate leading-tight">Complete HeartX</h3>
+                <p class="text-[10px] text-white/60 truncate leading-tight mt-0.5">hands-on medical learning</p>
+                <p class="text-[8px] text-white/40 leading-none mt-1">In-App Purchases</p>
+              </div>
+            </div>
+            <!-- GET Button -->
+            <button class="bg-white/90 hover:bg-white text-[#007aff] font-bold text-xs px-4 py-1 rounded-full shadow-pill-btn transition active:scale-95 flex-shrink-0">GET</button>
+          </div>
+
+          <!-- APP 3: Simply Piano (Partially Visible Cutoff) -->
+          <div class="vision-sub-card rounded-[20px] p-2.5 flex items-center gap-3 w-48 overflow-hidden flex-shrink-0 transition-colors cursor-pointer group shadow-sm opacity-90">
+            <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md flex-shrink-0 bg-gradient-to-br from-[#4a00e0] to-[#8e2de2] border border-white/20 flex items-center justify-center">
+              <svg class="w-6 h-6 text-white fill-none stroke-current stroke-2" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M7 5v8M11 5v8M15 5v8" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-xs font-semibold text-white whitespace-nowrap leading-tight">Simply Piano</h3>
+              <p class="text-[10px] text-white/60 whitespace-nowrap leading-tight mt-0.5">Learn Songs & Skills</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= VISIONOS BOTTOM RESIZE / HOME BAR ================= -->
+      <div class="flex items-center justify-center gap-2 pt-1 pb-0.5">
+        <div class="w-2 h-2 rounded-full bg-white/30"></div>
+        <div class="w-28 h-1 bg-white/70 hover:bg-white transition rounded-full cursor-grab active:cursor-grabbing shadow-sm"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>
